@@ -1,0 +1,7 @@
+out/
+*.class
+.git/
+.env
+start.bat
+README.md
+render.yaml
