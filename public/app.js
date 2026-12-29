@@ -15,6 +15,11 @@ const modelLabel = document.getElementById("modelLabel");
 let isStreaming = false;
 let activeController = null;
 
+// Conversation memory (sent to the server so PriNova remembers earlier messages)
+const MAX_HISTORY_MESSAGES = 20;
+let chatHistory = [];
+let clearVersion = 0;
+
 // --- Health Check (shows whether the AI backend is online) ---
 async function checkHealth() {
   try {
@@ -395,6 +400,7 @@ async function sendMessage(textOverride) {
 
   isStreaming = true;
   activeController = new AbortController();
+  const requestVersion = clearVersion;
   updateSendButtonState();
 
   let fullReply = "";
@@ -404,7 +410,10 @@ async function sendMessage(textOverride) {
     const response = await fetch("/api/chat", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ message }),
+      body: JSON.stringify({
+        message,
+        history: chatHistory.slice(-MAX_HISTORY_MESSAGES)
+      }),
       signal: activeController.signal
     });
 
@@ -460,6 +469,13 @@ async function sendMessage(textOverride) {
     if (receivedAnyToken) {
       botMsg.setText(fullReply, false);
       botMsg.finish();
+      if (requestVersion === clearVersion) {
+        chatHistory.push({ role: "user", content: message });
+        chatHistory.push({ role: "assistant", content: fullReply });
+        if (chatHistory.length > MAX_HISTORY_MESSAGES) {
+          chatHistory = chatHistory.slice(-MAX_HISTORY_MESSAGES);
+        }
+      }
     } else {
       botMsg.setError("PriNova returned an empty response. Please try again.");
     }
@@ -468,6 +484,13 @@ async function sendMessage(textOverride) {
       if (receivedAnyToken) {
         botMsg.setText(fullReply, false);
         botMsg.finish();
+        if (requestVersion === clearVersion) {
+          chatHistory.push({ role: "user", content: message });
+          chatHistory.push({ role: "assistant", content: fullReply });
+          if (chatHistory.length > MAX_HISTORY_MESSAGES) {
+            chatHistory = chatHistory.slice(-MAX_HISTORY_MESSAGES);
+          }
+        }
       } else {
         botMsg.setError("Generation stopped.");
       }
@@ -487,12 +510,14 @@ async function sendMessage(textOverride) {
 
 // --- Clear chat ---
 function clearChat() {
+  clearVersion++;
   if (activeController) {
     activeController.abort();
   }
 
   const rows = chatMessages.querySelectorAll(".message-row");
   rows.forEach((row) => row.remove());
+  chatHistory = [];
 
   if (welcomeScreen) {
     welcomeScreen.style.display = "flex";

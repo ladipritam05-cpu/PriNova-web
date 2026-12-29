@@ -10,6 +10,7 @@ import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.Executors;
@@ -31,7 +32,7 @@ public class PriNovaServer {
 
     private static final int PORT = parsePort(System.getenv("PORT"), 8080);
     private static final String HOST = envOrDefault("HOST", "0.0.0.0");
-    private static final int MAX_REQUEST_BYTES = 64 * 1024; // 64 KB limit
+    private static final int MAX_REQUEST_BYTES = 128 * 1024; // 128 KB limit (includes chat history)
     private static final int RATE_LIMIT_PER_MINUTE = 20;    // Protects your free API quota
     private static final long RATE_WINDOW_MS = 60_000L;
     private static final Path PUBLIC_DIR = Path.of("public").toAbsolutePath().normalize();
@@ -111,22 +112,24 @@ public class PriNovaServer {
         try (InputStream in = exchange.getRequestBody()) {
             byte[] bytes = in.readNBytes(MAX_REQUEST_BYTES + 1);
             if (bytes.length > MAX_REQUEST_BYTES) {
-                sendJsonError(exchange, 413, "Message is too long (max 64 KB).");
+                sendJsonError(exchange, 413, "Message is too long (max 128 KB).");
                 return;
             }
             requestBody = new String(bytes, StandardCharsets.UTF_8);
         }
 
-        String message = OllamaService.extractJsonString(requestBody, "message");
+        String message = OllamaService.extractTopLevelString(requestBody, "message");
         if (message == null || message.trim().isEmpty()) {
             sendJsonError(exchange, 400, "Please enter a message before sending.");
             return;
         }
 
+        List<OllamaService.ChatMessage> history = OllamaService.extractHistory(requestBody);
+
         // Open AI stream first so connection errors return a clean HTTP 502 JSON error
         HttpResponse<InputStream> aiResponse;
         try {
-            aiResponse = aiService.openChatStream(message.trim());
+            aiResponse = aiService.openChatStream(message.trim(), history);
         } catch (IOException e) {
             String detail = e.getMessage() == null || e.getMessage().isBlank()
                     ? "Could not reach the AI service right now. Please try again."
