@@ -23,7 +23,7 @@ import java.util.concurrent.Executors;
  *   PORT           -> Web port (default: 8080; Render sets this automatically)
  *   HOST           -> Bind address (default: 0.0.0.0)
  *   GEMINI_API_KEY -> If set, automatically switches to Google Gemini API
- *   GEMINI_MODEL   -> Default: gemini-2.5-flash
+ *   GEMINI_MODEL   -> Default: gemini-3.5-flash-lite
  *   AI_PROVIDER    -> "gemini" or "ollama"
  *   OLLAMA_MODEL   -> Default: qwen2.5:1.5b
  */

@@ -67,7 +67,7 @@ prinova-web/
    - **Instance Type:** Free
 4. Under **Environment Variables**, add:
    - `AI_PROVIDER` = `gemini`
-   - `GEMINI_MODEL` = `gemini-2.5-flash`
+   - `GEMINI_MODEL` = `gemini-3.5-flash-lite`
    - `GEMINI_API_KEY` = *(paste your secret key from Step 1)*
 5. Click **Create Web Service** and wait 2–3 minutes for the build.
 6. Render will give you a live public link like:

@@ -35,7 +35,7 @@ public class OllamaService {
 
     // --- Cloud Gemini API settings ---
     public static final String GEMINI_API_BASE = "https://generativelanguage.googleapis.com/v1beta/models/";
-    public static final String GEMINI_MODEL = envOrDefault("GEMINI_MODEL", "gemini-2.5-flash");
+    public static final String GEMINI_MODEL = envOrDefault("GEMINI_MODEL", "gemini-3.5-flash-lite");
     public static final int GEMINI_MAX_TOKENS = parsePositiveInt(System.getenv("GEMINI_MAX_TOKENS"), 1024);
 
     private final HttpClient httpClient;
