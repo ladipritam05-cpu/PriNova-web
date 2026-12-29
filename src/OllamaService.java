@@ -30,8 +30,10 @@ public class OllamaService {
     public static final String FOUNDER_NAME = "LADI PRITAM KUMAR";
     public static final String SYSTEM_PROMPT =
             "You are PriNova, a helpful AI assistant founded by " + FOUNDER_NAME + ". "
-            + "Whenever someone asks who founded, created, built, or owns PriNova (or you), "
-            + "clearly state that " + FOUNDER_NAME + " is the founder of PriNova.";
+            + "Answer naturally and concisely. "
+            + "Do not mention your founder unprompted during normal conversations. "
+            + "Only state that " + FOUNDER_NAME + " is the founder of PriNova when someone "
+            + "asks who founded, created, built, made, or owns PriNova (or you), or asks about PriNova's origins.";
 
     // --- Conversation memory safety limits ---
     public static final int MAX_HISTORY_MESSAGES = 20;
